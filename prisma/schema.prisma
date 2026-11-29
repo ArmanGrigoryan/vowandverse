@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER // content, calendar, inquiries
+  STAFF // inquiries and calendar only
+}
+
+enum AlbumCategory {
+  WEDDING
+  ELOPEMENT
+  ENGAGEMENT
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  QUOTED
+  BOOKED
+  DECLINED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(STAFF)
+  createdAt    DateTime @default(now())
+}
+
+/// A published gallery. Text is stored once per language.
+model Album {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  category    AlbumCategory
+  titleEn     String
+  titleNl     String
+  titleFr     String
+  storyEn     String
+  storyNl     String
+  storyFr     String
+  location    String
+  year        Int
+  /// Key of the colour palette used for the generated sample frames (the demo ships no real photos).
+  palette     String
+  featured    Boolean       @default(false)
+  published   Boolean       @default(true)
+  position    Int           @default(0)
+  photos      Photo[]
+  testimonials Testimonial[]
+  createdAt   DateTime      @default(now())
+
+  @@index([published, position])
+}
+
+model Photo {
+  id        String @id @default(cuid())
+  albumId   String
+  album     Album  @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  captionEn String
+  captionNl String
+  captionFr String
+  /// "portrait" | "landscape" | "square": shapes the masonry grid.
+  shape     String @default("landscape")
+  /// Index into the album palette (0-3) so frames differ.
+  tone      Int    @default(0)
+  position  Int    @default(0)
+
+  @@index([albumId, position])
+}
+
+model Package {
+  id         String   @id @default(cuid())
+  nameEn     String
+  nameNl     String
+  nameFr     String
+  blurbEn    String
+  blurbNl    String
+  blurbFr    String
+  priceCents Int
+  hours      Int
+  /// What is included, one entry per line, per language.
+  includesEn String[]
+  includesNl String[]
+  includesFr String[]
+  featured   Boolean  @default(false)
+  active     Boolean  @default(true)
+  position   Int      @default(0)
+  inquiries  Inquiry[]
+}
+
+model Testimonial {
+  id        String  @id @default(cuid())
+  couple    String
+  quoteEn   String
+  quoteNl   String
+  quoteFr   String
+  albumId   String?
+  album     Album?  @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  published Boolean @default(true)
+  position  Int     @default(0)
+}
+
+model Faq {
+  id       String  @id @default(cuid())
+  qEn      String
+  qNl      String
+  qFr      String
+  aEn      String
+  aNl      String
+  aFr      String
+  published Boolean @default(true)
+  position Int     @default(0)
+}
+
+/// A couple's request for a date. BOOKED inquiries take the date (one wedding per day).
+model Inquiry {
+  id        String        @id @default(cuid())
+  inquiryNo Int           @unique @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  /// The wedding date as a calendar day (no time zone surprises).
+  eventDate DateTime      @db.Date
+  venue     String
+  guests    Int
+  packageId String?
+  package   Package?      @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  message   String
+  status    InquiryStatus @default(NEW)
+  locale    String        @default("en")
+  notes     InquiryNote[]
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
+  @@index([eventDate])
+}
+
+model InquiryNote {
+  id        String   @id @default(cuid())
+  inquiryId String
+  inquiry   Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  author    String
+  text      String
+  createdAt DateTime @default(now())
+}
+
+/// A day the studio cannot shoot (holiday, other job, travel).
+model BlockedDate {
+  id     String   @id @default(cuid())
+  day    DateTime @unique @db.Date
+  reason String
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+}
