@@ -16,7 +16,7 @@ export default async function ActivityAdmin({ params }: PageProps<"/[lang]/admin
     <div>
       <h1 className="text-3xl font-bold">{t.title}</h1>
       {rows.length === 0 ? (
-        <p className="mt-6 text-muted">{t.empty}</p>
+        <p className="mt-6 text-muted">{d.admin.empty}</p>
       ) : (
         <ul className="mt-4 grid gap-2">
           {rows.map((r) => (

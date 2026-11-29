@@ -12,9 +12,9 @@ export function generateStaticParams() {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: "FieldOps Demo",
+  applicationName: "Vow & Verse",
   icons: { icon: "/icon.svg" },
-  openGraph: { type: "website", siteName: "FieldOps Demo" },
+  openGraph: { type: "website", siteName: "Vow & Verse" },
   twitter: { card: "summary" },
 };
 
@@ -24,17 +24,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const dict = await getDictionary(lang);
   return (
     <html lang={lang}>
-      <body className="min-h-screen flex flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">
-          Skip to content
-        </a>
-        <aside aria-label="Demo notice" className="bg-charcoal text-[#eef3f6] text-center text-sm px-4 py-2">
-          {dict.demoBanner}
-        </aside>
+      <body className="flex min-h-screen flex-col">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{dict.skip}</a>
+        <aside aria-label="Demo notice" className="bg-charcoal px-4 py-2 text-center text-sm text-[#f3ebdd] no-print">{dict.demoBanner}</aside>
         <Header lang={lang} dict={dict} />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
+        <main id="main" className="flex-1">{children}</main>
         <Footer lang={lang} dict={dict} />
       </body>
     </html>
