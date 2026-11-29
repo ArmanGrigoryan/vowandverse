@@ -57,17 +57,17 @@ export default async function Contact({ params, searchParams }: PageProps<"/[lan
             {offset < 36 ? <Link className="btn btn-ghost !min-h-[40px] !px-3" href={link(offset + 1)} aria-label={t.nextMonth} data-testid="next-month">→</Link> : <span className="w-12" />}
           </div>
           <div className="cal mt-3 text-center text-xs font-bold uppercase tracking-wider text-muted" aria-hidden>{weekdays.map((w) => <span key={w}>{w}</span>)}</div>
-          <div className="cal mt-1" role="grid" aria-label={monthName}>
+          <div className="cal mt-1" role="group" aria-label={monthName}>
             {grid.flat().map((c, i) => {
               if (!c) return <span key={`e${i}`} />;
               const state = dayState(c, today, blocked, booked);
               const k = dayString(c);
               const n = c.getUTCDate();
               if (state === "FREE")
-                return <Link key={k} href={link(offset, k)} role="gridcell" className={`cal-day cal-free ${selected === k ? "cal-selected" : ""}`} aria-label={t.pick.replace("{day}", longDay(c))} aria-current={selected === k ? "date" : undefined} data-day={k} data-state="free">{n}</Link>;
+                return <Link key={k} href={link(offset, k)} className={`cal-day cal-free ${selected === k ? "cal-selected" : ""}`} aria-label={t.pick.replace("{day}", longDay(c))} aria-current={selected === k ? "date" : undefined} data-day={k} data-state="free">{n}</Link>;
               if (state === "BOOKED" || state === "BLOCKED")
-                return <span key={k} role="gridcell" className="cal-day cal-taken" aria-label={t.takenDay.replace("{day}", longDay(c))} data-day={k} data-state="taken">{n}</span>;
-              return <span key={k} role="gridcell" className="cal-day cal-past" aria-hidden data-state="past">{n}</span>;
+                return <span key={k} className="cal-day cal-taken" aria-label={t.takenDay.replace("{day}", longDay(c))} data-day={k} data-state="taken">{n}</span>;
+              return <span key={k} className="cal-day cal-past" aria-hidden data-state="past">{n}</span>;
             })}
           </div>
           <p className="mt-3 flex flex-wrap gap-4 text-xs text-muted"><span><span className="cal-day cal-free mr-1 inline-flex !min-h-0 px-2">1</span>{t.legendFree}</span><span><span className="cal-day cal-taken mr-1 inline-flex !min-h-0 px-2">1</span>{t.legendTaken}</span></p>

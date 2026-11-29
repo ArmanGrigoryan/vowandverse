@@ -25,7 +25,7 @@ export default async function Packages({ params }: PageProps<"/[lang]/packages">
       <h1 className="display mt-2 text-5xl">{d.packages.title}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted">{d.packages.lead}</p>
       <ul className="mt-10 grid gap-6 md:grid-cols-3">
-        {packages.map((p) => <li key={p.id}><PackageCard p={p} lang={lang} d={d} full /></li>)}
+        {packages.map((p) => <li key={p.id}><PackageCard p={p} lang={lang} d={d} full level={2} /></li>)}
       </ul>
     </div>
   );
